@@ -420,14 +420,16 @@ let pendingPattern=null;
 function applyPattern(n){orbitState.forEach((a,i)=>a.forEach((_,j)=>a[j]=n===0?originalPattern[i][j]:n===1?j%(i+3)===0:(j+i)%3!==0));refreshOrbit();document.querySelectorAll("[data-pattern]").forEach(b=>b.classList.toggle("active",Number(b.dataset.pattern)===n));status("Pattern "+["A","B","C"][n])}
 document.querySelectorAll("[data-pattern]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.pattern);if(transport.state!=="started"){applyPattern(n);return}if(pendingPattern!==null)transport.clear(pendingPattern);pendingPattern=transport.scheduleOnce(()=>{applyPattern(n);pendingPattern=null},"@1m");status("Pattern queued")});
 const canvas=$("wavefield"),ctx=canvas.getContext("2d");
-const strings=["E2","A2","D3","G3","B3","E4"];
-const plucks=strings.map(()=>new Tone.PluckSynth({attackNoise:1.2,dampening:3500,resonance:.92,volume:-13}).connect(master));
+const strings=["A2","E3","A3","C4","E4","A4"];
+const guitarFilter=new Tone.Filter(2200,"lowpass").connect(master);
+const guitarRoom=new Tone.Reverb({decay:1.6,wet:.13}).connect(guitarFilter);
+const plucks=strings.map(()=>new Tone.Synth({oscillator:{type:"custom",partials:[1,.32,.13,.06,.025]},envelope:{attack:.009,decay:.28,sustain:.12,release:.65},volume:-19}).connect(guitarRoom));
 const vibrations=strings.map(()=>({t:-10000,x:.5,a:0}));
 let previous=null,fieldReady=false;
 const enableField=async()=>{await Tone.start();fieldReady=true};
 canvas.addEventListener("pointerdown",enableField);document.addEventListener("pointerdown",enableField,{once:true});document.addEventListener("keydown",enableField,{once:true});
 canvas.addEventListener("pointerleave",()=>previous=null);
-function pluck(i,x,speed){const v=vibrations[i];const now=performance.now();if(now-v.t<65)return;v.t=now;v.x=x;v.a=Math.min(1,Math.max(.18,speed*3));const sound=()=>{plucks[i].volume.value=-22+v.a*9;plucks[i].triggerAttack(strings[i],Tone.now())};if(fieldReady||audioStarted||Tone.getContext().state==="running"){sound()}else{Tone.start().then(()=>{fieldReady=true;sound()}).catch(()=>{})}}
+function pluck(i,x,speed){const v=vibrations[i];const now=performance.now();if(now-v.t<65)return;v.t=now;v.x=x;v.a=Math.min(1,Math.max(.18,speed*3));const sound=()=>{plucks[i].volume.value=-24+v.a*5;plucks[i].triggerAttackRelease(strings[i],.24,Tone.now(),.65+v.a*.25)};if(fieldReady||audioStarted||Tone.getContext().state==="running"){sound()}else{Tone.start().then(()=>{fieldReady=true;sound()}).catch(()=>{})}}
 canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();const p={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,t:performance.now()};if(previous){const speed=Math.abs(p.y-previous.y)/Math.max(1,p.t-previous.t)*100;const order=Array.from({length:6},(_,i)=>i);if(p.y<previous.y)order.reverse();for(const i of order){const y=.19+i*.124;if((previous.y<y&&p.y>=y)||(previous.y>y&&p.y<=y)){const k=(y-previous.y)/(p.y-previous.y);pluck(i,previous.x+(p.x-previous.x)*k,speed)}}}previous=p});
 function renderField(t){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);for(let i=0;i<6;i++){const v=vibrations[i],age=Math.max(0,(t-v.t)/1000);ctx.beginPath();ctx.strokeStyle="#fff";ctx.lineWidth=2.6-i*.22;for(let x=0;x<=w;x+=2){const u=x/w;const envelope=Math.sin(Math.PI*u);const y=h*(.19+i*.124)+Math.sin(age*(32+i*7))*Math.exp(-age*3.8)*v.a*h*.065*envelope*(.7+.3*Math.cos((u-v.x)*Math.PI*2));x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}requestAnimationFrame(renderField)}requestAnimationFrame(renderField);
 $("orbit-play").onclick=play;
