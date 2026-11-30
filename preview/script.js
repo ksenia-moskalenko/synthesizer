@@ -14,7 +14,7 @@ function animateOrbs() {
 
   document.querySelectorAll(".orb-group").forEach((orb, index) => {
     const strength = .12;
-    const m = typeof meters !== "undefined" ? meters[Math.floor(index/3)]?.getValue() : 0;
+    const m = typeof meters !== "undefined" ? meters[orb.classList.contains("orb-group--purple")?0:orb.classList.contains("orb-group--green")?1:2]?.getValue() : 0;
     const local = Math.min(1,Math.max(0,Number(m)||0)*14);
     orb.style.setProperty("--audio-scale",(1+local*strength).toFixed(3));
     return;
@@ -343,6 +343,10 @@ function orbitElement(tag,attrs){
  orbitSvg.appendChild(el);return el;
 }
 const orbitDots=[];
+const pitchOffsets=orbitState.map(a=>a.map(()=>0)), noteStrength=orbitState.map(a=>a.map(()=>1));
+const originalBackground=document.querySelector(".background");
+document.querySelectorAll(".chapter").forEach((section,i)=>{const bg=originalBackground.cloneNode(true);bg.querySelectorAll(".orb-group").forEach((orb,j)=>orb.style.animationDelay=-(i*7+j*3)+"s");section.prepend(bg)});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 orbitRadii.forEach((radius,ring)=>{
  orbitElement('circle',{cx:230,cy:230,r:radius,class:'orbit-ring'});
  const dots=[];
@@ -350,11 +354,18 @@ orbitRadii.forEach((radius,ring)=>{
   const [cx,cy]=orbitPoint(radius,step);
   const dot=orbitElement('circle',{cx,cy,r:ring===0?9:7,class:'orbit-step'+(orbitState[ring][step]?' is-on':'')});
   const hit=orbitElement('circle',{cx,cy,r:18,class:'orbit-hit'});
-  hit.addEventListener('click',()=>{
-   orbitState[ring][step]=!orbitState[ring][step];
-   dot.classList.toggle('is-on',orbitState[ring][step]);
-   rebuildOrbitPart(ring);
-  });
+  let gesture=null;
+  function paint(){const [x,y]=orbitPoint(radius+pitchOffsets[ring][step]*2,step);for(const el of [dot,hit]){el.setAttribute("cx",x);el.setAttribute("cy",y)}dot.setAttribute("r",(ring===0?9:7)*Math.sqrt(noteStrength[ring][step]));dot.classList.toggle("is-on",orbitState[ring][step]);}
+  function report(){document.getElementById("orbit-note").textContent=["Synth 1","Synth 2","Bass"][ring]+" · step "+(step+1)+" · pitch "+(pitchOffsets[ring][step]>=0?"+":"")+pitchOffsets[ring][step]+" st · strength "+Math.round(noteStrength[ring][step]*100)+"%";}
+  function radial(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(orbitSvg.getScreenCTM().inverse());return Math.hypot(p.x-230,p.y-230)}
+  hit.addEventListener("pointerdown",e=>{e.preventDefault();hit.setPointerCapture(e.pointerId);gesture={r:radial(e),pitch:pitchOffsets[ring][step],x:e.clientX,y:e.clientY,moved:false};document.querySelectorAll(".orbit-step.is-selected").forEach(d=>d.classList.remove("is-selected"));dot.classList.add("is-selected");report()});
+  hit.addEventListener("pointermove",e=>{if(!gesture)return;if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>4)gesture.moved=true;if(gesture.moved){pitchOffsets[ring][step]=clamp(gesture.pitch+Math.round((radial(e)-gesture.r)/2),-12,12);orbitState[ring][step]=true;paint();report()}});
+  hit.addEventListener("pointerup",()=>{if(!gesture)return;if(!gesture.moved)orbitState[ring][step]=!orbitState[ring][step];gesture=null;paint();report();rebuildOrbitPart(ring)});
+  hit.addEventListener("pointercancel",()=>{gesture=null;rebuildOrbitPart(ring)});
+  hit.addEventListener("wheel",e=>{e.preventDefault();noteStrength[ring][step]=clamp(noteStrength[ring][step]+(e.deltaY<0?.1:-.1),.2,1.8);paint();report();rebuildOrbitPart(ring)},{passive:false});
+  hit.setAttribute("tabindex","0");hit.setAttribute("role","button");hit.setAttribute("aria-label",["Synth 1","Synth 2","Bass"][ring]+" step "+(step+1));
+  hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();orbitState[ring][step]=!orbitState[ring][step];paint();report();rebuildOrbitPart(ring)}});
+  dot.resetPosition=paint;
   dots.push(dot);
  }
  orbitDots.push(dots);
@@ -368,7 +379,7 @@ function rebuildOrbitPart(ring){
  const matches=orbitSequences[ring].filter(n=>orbitStepOf(n.time)===step);
  const notes=matches.length?matches:[{time:"0:0:0",noteName:ring===0?["A3","C4","E4","G4"][step%4]:ring===1?["A4","C5","E5"]:["A1","E2","F1","C2"][step%4],duration:"8n",velocity:ring===2?.55:.25}];
  const shifted=(step+(ring===1?orbitPhase:0))%orbitSteps;
- notes.forEach(n=>{const sub=shifted%2*2+(matches.length?Number(n.time.split(":")[2])%2:0);part.add(Math.floor(shifted/8)+":"+Math.floor(shifted%8/2)+":"+sub,n)});
+ notes.forEach(n=>{const sub=shifted%2*2+(matches.length?Number(n.time.split(":")[2])%2:0);const shift=pitch=>Tone.Frequency(pitch).transpose(pitchOffsets[ring][step]).toNote();part.add(Math.floor(shifted/8)+":"+Math.floor(shifted%8/2)+":"+sub,{...n,noteName:Array.isArray(n.noteName)?n.noteName.map(shift):shift(n.noteName),velocity:clamp(n.velocity*noteStrength[ring][step],.01,1)})});
  }
 }
 document.getElementById('orbit-tempo').addEventListener('input',event=>{
@@ -414,5 +425,10 @@ const colors=["#bc82e0","#91c77d","#68bedb"], energy=[0,0,0], impulses=[[],[],[]
 let pointer=null,lastNote=0,fieldReady=false;
 canvas.addEventListener("pointerdown",async()=>{await Tone.start();fieldReady=true;status("Wave field enabled")});
 canvas.addEventListener("pointerleave",()=>pointer=null);
-canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;const old=pointer;pointer={x,y};if(!old)return;const now=performance.now();for(let i=0;i<3;i++){const base=.25+i*.25;const near=Math.abs(y-base)<.15||((old.y-base)*(y-base)<0);if(near){energy[i]=Math.min(1,energy[i]+.35);impulses[i].push({x,t:now});if(impulses[i].length>12)impulses[i].shift();if(fieldReady&&now-lastNote>90){const scale=["A3","C4","D4","E4","G4","A4","C5","E5"];const note=scale[Math.min(7,Math.max(0,Math.floor(x*8)))];fieldVoices[i].triggerAttackRelease(i===2?Tone.Frequency(note).transpose(-12).toNote():note,"8n");lastNote=now}}}});
+canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;const old=pointer;pointer={x,y};if(!old)return;const now=performance.now();for(let i=0;i<3;i++){const base=.25+i*.25;const near=Math.abs(y-base)<.15||((old.y-base)*(y-base)<0);if(near){energy[i]=Math.min(1,energy[i]+.35);impulses[i].push({x,t:now});if(impulses[i].length>12)impulses[i].shift();if((fieldReady||audioStarted)&&now-lastNote>90){const scale=["A3","C4","D4","E4","G4","A4","C5","E5"];const note=scale[Math.min(7,Math.max(0,Math.floor(x*8)))];fieldVoices[i].triggerAttackRelease(i===2?Tone.Frequency(note).transpose(-12).toNote():note,"8n");lastNote=now}}}});
 function renderField(t){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=r.width,h=r.height;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);for(let i=0;i<3;i++){energy[i]*=.96;impulses[i]=impulses[i].filter(p=>t-p.t<1600);for(let layer=0;layer<5;layer++){ctx.beginPath();ctx.strokeStyle=colors[i];ctx.globalAlpha=.16+layer*.13;ctx.lineWidth=layer===4?1.7:1;for(let x=0;x<=w;x+=3){const u=x/w;let y=h*(.25+i*.25)+Math.sin(u*Math.PI*(6+i*2)+t*.0015+i)*h*.045;for(const p of impulses[i]){const age=(t-p.t)/1000;const dist=Math.abs(u-p.x);y+=Math.sin(dist*55-age*18)*Math.exp(-dist*5-age*3)*h*.12}y+=Math.sin(u*25+t*.006)*energy[i]*h*.025+(layer-2)*5; x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}}ctx.globalAlpha=1;requestAnimationFrame(renderField)}requestAnimationFrame(renderField);
+
+$("orbit-play").onclick=play;
+$("orbit-random").onclick=randomize;
+$("orbit-clear").onclick=()=>{orbitState.forEach(a=>a.fill(false));refreshOrbit();$("orbit-note").textContent="All notes cleared"};
+$("orbit-reset").onclick=()=>{pitchOffsets.forEach(a=>a.fill(0));noteStrength.forEach(a=>a.fill(1));applyPattern(0);orbitDots.flat().forEach(d=>d.resetPosition());$("orbit-note").textContent="Original notes restored"};
