@@ -22,7 +22,7 @@
     <div class="orb-group orb-group--blue orb-group--blue-sm"><span></span><span></span><span></span><span></span><span></span></div>
   </div>
 
-  <main class="instrument"><header class="topline"><span>INTERFERENCE / 02</span><button id="play">play · space</button><a href="#field">explore ↓</a></header>
+  <main class="instrument"><header class="topline"><span>INTERFERENCE / 02</span><button id="play">play · space</button><a href="#orbit">explore ↓</a></header>
     <section class="synth-panel synth-panel--one" data-synth="1">
       <button class="power-title active" data-power="synth1">synth</button>
       <div class="envelope">
@@ -52,11 +52,7 @@
     </section>
 
 
-    <div class="orbit-controls" aria-label="Orbit sequencer">
-  <svg id="orbit-svg" viewBox="0 0 460 460" role="group" aria-label="Three interactive note orbits"></svg>
-</div>
-<div class="tempo-control side-control"><input id="orbit-tempo" aria-label="Tempo" type="range" min="55" max="190" value="118" orient="vertical"></div>
-<div class="phase-control side-control"><input id="orbit-phase" aria-label="Phase" type="range" min="0" max="100" value="0" orient="vertical"></div>
+    <a class="orbit-entry" href="#orbit">◎<span>open orbit ↓</span></a>
 <section class="bass-panel">
       <button class="power-title active" data-power="bass">bass</button>
       <div class="knobs">
@@ -81,10 +77,14 @@
       </div>
       <label class="sub-control">sub <input id="sub" type="range" min="-30" max="0" step="1" value="-12"></label>
     </section>
-  </main><section class="chapter" id="field"><div class="chapter-head"><span>01 / interaction</span><h2>Wave field</h2><p>Move your cursor across the waves to excite the sound. Click once to enable audio.</p></div><canvas id="wavefield" aria-label="Interactive sound waves"></canvas><div class="field-foot"><span>01 — sine</span><span>02 — triangle</span><span>03 — bass</span></div></section>
-<section class="chapter modulation"><div class="chapter-head"><span>02 / modulation</span><h2>Interference</h2><p>Shift the relationship between the sound sources.</p></div><div class="mod-grid">
+  </main><section class="chapter orbit-chapter" id="orbit"><div class="chapter-head"><span>01 / composition</span><h2>Orbit</h2><p>Click to toggle · drag inward or outward to change pitch · scroll over a note to change its strength.</p></div><div class="orbit-stage"><div class="orbit-controls" aria-label="Orbit sequencer">
+  <svg id="orbit-svg" viewBox="0 0 460 460" role="group" aria-label="Three interactive note orbits"></svg>
+</div>
+<div class="tempo-control side-control"><input id="orbit-tempo" aria-label="Tempo" type="range" min="55" max="190" value="118" orient="vertical"></div>
+<div class="phase-control side-control"><input id="orbit-phase" aria-label="Phase" type="range" min="0" max="100" value="0" orient="vertical"></div><div class="orbit-legend">outer — synth 1 · middle — synth 2 · inner — bass</div></div><div class="patterns"><button id="orbit-play">play / pause</button><button id="orbit-clear">clear</button><button id="orbit-reset">reset</button><button id="orbit-random">random</button></div><p id="orbit-note" aria-live="polite">Select a point</p></section><section class="chapter" id="field"><div class="chapter-head"><span>02 / interaction</span><h2>Wave field</h2><p>Move your cursor across the waves to excite the sound. Click once to enable audio.</p></div><canvas id="wavefield" aria-label="Interactive sound waves"></canvas><div class="field-foot"><span>01 — sine</span><span>02 — triangle</span><span>03 — bass</span></div></section>
+<section class="chapter modulation"><div class="chapter-head"><span>03 / modulation</span><h2>Interference</h2><p>Shift the relationship between the sound sources.</p></div><div class="mod-grid">
 <div class="mod-unit"><label for="detune">Detune</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="detune" type="range" min="0" max="35" value="0"></div><output id="detune-value">0cents</output></div><div class="mod-unit"><label for="wavephase">Wave phase</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="wavephase" type="range" min="0" max="360" value="0"></div><output id="wavephase-value">0°</output></div><div class="mod-unit"><label for="morph">Morph</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="morph" type="range" min="0" max="100" value="0"></div><output id="morph-value">0%</output></div></div><div class="effect-grid"><div class="effect-voice"><h3>source 01</h3><label>delay<input id="delay0" type="range" min="0" max="100" value="12"></label><label>reverb<input id="reverb0" type="range" min="0" max="100" value="18"></label><label>pan<input id="pan0" type="range" min="-100" max="100" value="-35"></label></div><div class="effect-voice"><h3>source 02</h3><label>delay<input id="delay1" type="range" min="0" max="100" value="12"></label><label>reverb<input id="reverb1" type="range" min="0" max="100" value="18"></label><label>pan<input id="pan1" type="range" min="-100" max="100" value="35"></label></div></div></section>
-<section class="chapter performance"><div class="chapter-head"><span>03 / performance</span><h2>Orbit states</h2><p>Reshape the composition without stopping the sound.</p></div><div class="action-grid"><button id="random"><i>✳</i>random <small>R</small></button><button id="sync"><i>◎</i>sync <small>S</small></button><button id="freeze"><i>∿</i>freeze <small>F</small></button><button id="beat"><i>•••</i>beats <small>B</small></button></div><div class="patterns"><button data-pattern="0">A / original</button><button data-pattern="1">B / sparse</button><button data-pattern="2">C / dense</button></div><p id="live-status" aria-live="polite">Q W E — voices · A D — shift · Z X — detune</p><a href="#" class="backtop">↑ return to orbit</a></section>
+<section class="chapter performance"><div class="chapter-head"><span>04 / performance</span><h2>Orbit states</h2><p>Reshape the composition without stopping the sound.</p></div><div class="action-grid"><button id="random"><i>✳</i>random <small>R</small></button><button id="sync"><i>◎</i>sync <small>S</small></button><button id="freeze"><i>∿</i>freeze <small>F</small></button><button id="beat"><i>•••</i>beats <small>B</small></button></div><div class="patterns"><button data-pattern="0">A / original</button><button data-pattern="1">B / sparse</button><button data-pattern="2">C / dense</button></div><p id="live-status" aria-live="polite">Q W E — voices · A D — shift · Z X — detune</p><a href="#orbit" class="backtop">↑ return to orbit</a></section>
 
   <script src="https://unpkg.com/tone@15.1.22/build/Tone.js"></script>
   <script src="./script.js"></script>
