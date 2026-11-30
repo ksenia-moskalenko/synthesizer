@@ -6,7 +6,7 @@
   <title>Synthesizer</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cstyle%3Eg%7Bstroke%3A%23111%7D%40media%20(prefers-color-scheme%3Adark)%7Bg%7Bstroke%3A%23fff%7D%7D%3C%2Fstyle%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2218%22%20r%3D%2210%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2218%22%20r%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="./style.css" />
-<style>.live-tools{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:1000;background:#15151eea;color:white;padding:10px 14px;border:1px solid #777;border-radius:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:95vw;font:12px sans-serif}.live-tools button{background:#292936;color:white;border:1px solid #777;border-radius:5px;padding:7px;cursor:pointer}.live-tools label{display:flex;align-items:center;gap:4px}.live-tools input{width:75px}.live-tools button.active{background:#7760a9}</style></head>
+</head>
 <body>
   <div class="background" aria-hidden="true">
     <div class="orb-group orb-group--purple orb-group--purple-xl"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -22,7 +22,7 @@
     <div class="orb-group orb-group--blue orb-group--blue-sm"><span></span><span></span><span></span><span></span><span></span></div>
   </div>
 
-  <main class="instrument">
+  <main class="instrument"><header class="topline"><span>INTERFERENCE / 02</span><button id="play">play · space</button><a href="#field">explore ↓</a></header>
     <section class="synth-panel synth-panel--one" data-synth="1">
       <button class="power-title active" data-power="synth1">synth</button>
       <div class="envelope">
@@ -81,7 +81,10 @@
       </div>
       <label class="sub-control">sub <input id="sub" type="range" min="-30" max="0" step="1" value="-12"></label>
     </section>
-  </main><aside class="live-tools"><button id="play">PLAY · SPACE</button><button id="random">RANDOM · R</button><button id="sync">SYNC · S</button><button id="freeze">FREEZE · F</button><label>DETUNE <input id="detune" type="range" min="0" max="35" value="0"></label><label>WAVE PHASE <input id="wavephase" type="range" min="0" max="360" value="0"></label><label>MORPH <input id="morph" type="range" min="0" max="100" value="0"></label><button id="beat">BEATS · B</button><span id="live-status">Q W E — voices · A D — shift · Z X — detune</span></aside>
+  </main><section class="chapter" id="field"><div class="chapter-head"><span>01 / interaction</span><h2>Wave field</h2><p>Move your cursor across the waves to excite the sound. Click once to enable audio.</p></div><canvas id="wavefield" aria-label="Interactive sound waves"></canvas><div class="field-foot"><span>01 — sine</span><span>02 — triangle</span><span>03 — bass</span></div></section>
+<section class="chapter modulation"><div class="chapter-head"><span>02 / modulation</span><h2>Interference</h2><p>Shift the relationship between the sound sources.</p></div><div class="mod-grid">
+<div class="mod-unit"><label for="detune">Detune</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="detune" type="range" min="0" max="35" value="0"></div><output id="detune-value">0cents</output></div><div class="mod-unit"><label for="wavephase">Wave phase</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="wavephase" type="range" min="0" max="360" value="0"></div><output id="wavephase-value">0°</output></div><div class="mod-unit"><label for="morph">Morph</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="morph" type="range" min="0" max="100" value="0"></div><output id="morph-value">0%</output></div></div><div class="effect-grid"><div class="effect-voice"><h3>source 01</h3><label>delay<input id="delay0" type="range" min="0" max="100" value="12"></label><label>reverb<input id="reverb0" type="range" min="0" max="100" value="18"></label><label>pan<input id="pan0" type="range" min="-100" max="100" value="-35"></label></div><div class="effect-voice"><h3>source 02</h3><label>delay<input id="delay1" type="range" min="0" max="100" value="12"></label><label>reverb<input id="reverb1" type="range" min="0" max="100" value="18"></label><label>pan<input id="pan1" type="range" min="-100" max="100" value="35"></label></div></div></section>
+<section class="chapter performance"><div class="chapter-head"><span>03 / performance</span><h2>Orbit states</h2><p>Reshape the composition without stopping the sound.</p></div><div class="action-grid"><button id="random"><i>✳</i>random <small>R</small></button><button id="sync"><i>◎</i>sync <small>S</small></button><button id="freeze"><i>∿</i>freeze <small>F</small></button><button id="beat"><i>•••</i>beats <small>B</small></button></div><div class="patterns"><button data-pattern="0">A / original</button><button data-pattern="1">B / sparse</button><button data-pattern="2">C / dense</button></div><p id="live-status" aria-live="polite">Q W E — voices · A D — shift · Z X — detune</p><a href="#" class="backtop">↑ return to orbit</a></section>
 
   <script src="https://unpkg.com/tone@15.1.22/build/Tone.js"></script>
   <script src="./script.js"></script>
