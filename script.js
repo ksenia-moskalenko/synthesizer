@@ -70,9 +70,9 @@ bassSynth.chain(filters[2],driveFx,pans[2]);
 
 synth1.set(synthSettings);
 synth2.set({
-  volume: -12,
-  oscillator: { type: "sine" },
-  envelope: { attack: 0.18, decay: 0.45, sustain: 0.55, release: 0.85 },
+  volume: -3,
+  oscillator: { type: "triangle" },
+  envelope: { attack: 0.045, decay: 0.35, sustain: 0.75, release: 0.65 },
 });
 bassSynth.set({ ...bassSettings, oscillator: { type: "triangle" }, volume: -18, envelope: { attack: 0.015, decay: 0.25, sustain: 0.55, release: 0.55 } });
 
@@ -96,12 +96,12 @@ const synth1Sequence = [
 ];
 
 const synth2Sequence = [
-  { time: "0:0:0", noteName: "E4", duration: "4n", velocity: 0.48 },
-  { time: "0:2:2", noteName: "G4", duration: "8n", velocity: 0.36 },
-  { time: "0:3:2", noteName: "A4", duration: "8n", velocity: 0.38 },
-  { time: "1:0:0", noteName: "C5", duration: "4n", velocity: 0.42 },
-  { time: "1:2:2", noteName: "A4", duration: "8n", velocity: 0.36 },
-  { time: "1:3:2", noteName: "E4", duration: "8n", velocity: 0.34 },
+  { time: "0:0:0", noteName: "E4", duration: "4n", velocity: 0.75 },
+  { time: "0:2:2", noteName: "G4", duration: "8n", velocity: 0.75 },
+  { time: "0:3:2", noteName: "A4", duration: "8n", velocity: 0.75 },
+  { time: "1:0:0", noteName: "C5", duration: "4n", velocity: 0.75 },
+  { time: "1:2:2", noteName: "A4", duration: "8n", velocity: 0.75 },
+  { time: "1:3:2", noteName: "E4", duration: "8n", velocity: 0.75 },
 ];
 
 const bassSequence = [
