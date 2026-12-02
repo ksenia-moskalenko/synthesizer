@@ -7,8 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cstyle%3Eg%7Bstroke%3A%23111%7D%40media%20(prefers-color-scheme%3Adark)%7Bg%7Bstroke%3A%23fff%7D%7D%3C%2Fstyle%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2218%22%20r%3D%2210%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2218%22%20r%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body>
-  <div class="background" aria-hidden="true">
+<body><div class="background" aria-hidden="true">
     <div class="orb-group orb-group--purple orb-group--purple-xl"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="orb-group orb-group--purple orb-group--purple-md"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="orb-group orb-group--purple orb-group--purple-sm"><span></span><span></span><span></span><span></span><span></span></div>
@@ -20,10 +19,7 @@
     <div class="orb-group orb-group--blue orb-group--blue-lg"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="orb-group orb-group--blue orb-group--blue-md"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="orb-group orb-group--blue orb-group--blue-sm"><span></span><span></span><span></span><span></span><span></span></div>
-  </div>
-
-  <main class="instrument">
-    <section class="synth-panel synth-panel--one" data-synth="1">
+  </div><main class="instrument custom-layout"><div class="top-bank"><section class="synth-panel synth-panel--one" data-synth="1">
       <button class="power-title active" data-power="synth1">synth</button>
       <div class="envelope">
         <label>attack <input data-envelope="attack" type="range" min="0.01" max="2" step="0.01" value="0.2"></label>
@@ -35,29 +31,7 @@
         <button class="active" data-wave="sine">sine</button><button data-wave="pulse">pulse</button>
         <button data-wave="sawtooth">sawtooth</button><button data-wave="triangle">triangle</button>
       </div>
-    </section>
-
-    <section class="synth-panel synth-panel--two" data-synth="2">
-      <button class="power-title active" data-power="synth2">synth</button>
-      <div class="envelope">
-        <label>attack <input data-envelope="attack" type="range" min="0.01" max="2" step="0.01" value="0.2"></label>
-        <label>decay <input data-envelope="decay" type="range" min="0.01" max="2" step="0.01" value="0.35"></label>
-        <label>sustain <input data-envelope="sustain" type="range" min="0" max="1" step="0.01" value="0.7"></label>
-        <label>release <input data-envelope="release" type="range" min="0.01" max="3" step="0.01" value="0.8"></label>
-      </div>
-      <div class="wave-buttons">
-        <button class="active" data-wave="sine">sine</button><button data-wave="pulse">pulse</button>
-        <button data-wave="sawtooth">sawtooth</button><button data-wave="triangle">triangle</button>
-      </div>
-    </section>
-
-
-    <div class="orbit-controls" aria-label="Orbit sequencer">
-  <svg id="orbit-svg" viewBox="0 0 460 460" role="group" aria-label="Three interactive note orbits"></svg>
-</div>
-<div class="tempo-control side-control"><input id="orbit-tempo" aria-label="Tempo" type="range" min="55" max="190" value="118" orient="vertical"></div>
-<div class="phase-control side-control"><input id="orbit-phase" aria-label="Phase" type="range" min="0" max="100" value="0" orient="vertical"></div>
-<section class="bass-panel">
+    </section><section class="bass-panel">
       <button class="power-title active" data-power="bass">bass</button>
       <div class="knobs">
         <div class="knob-control" data-knob="drive">
@@ -80,10 +54,19 @@
         </div>
       </div>
       <label class="sub-control">sub <input id="sub" type="range" min="-30" max="0" step="1" value="-12"></label>
-    </section>
-  </main>
-
-  <script src="https://unpkg.com/tone@15.1.22/build/Tone.js"></script>
-  <script src="./script.js"></script>
-</body>
-</html>
+    </section><section class="synth-panel synth-panel--two" data-synth="2">
+      <button class="power-title active" data-power="synth2">synth</button>
+      <div class="envelope">
+        <label>attack <input data-envelope="attack" type="range" min="0.01" max="2" step="0.01" value="0.2"></label>
+        <label>decay <input data-envelope="decay" type="range" min="0.01" max="2" step="0.01" value="0.35"></label>
+        <label>sustain <input data-envelope="sustain" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+        <label>release <input data-envelope="release" type="range" min="0.01" max="3" step="0.01" value="0.8"></label>
+      </div>
+      <div class="wave-buttons">
+        <button class="active" data-wave="sine">sine</button><button data-wave="pulse">pulse</button>
+        <button data-wave="sawtooth">sawtooth</button><button data-wave="triangle">triangle</button>
+      </div>
+    </section></div><section id="orbit" class="orbit-bank"><div class="orbit-controls" aria-label="Orbit sequencer">
+  <svg id="orbit-svg" viewBox="0 0 460 460" role="group" aria-label="Three interactive note orbits"></svg>
+</div><div class="tempo-control side-control"><input id="orbit-tempo" aria-label="Tempo" type="range" min="55" max="190" value="118" orient="vertical"></div><div class="phase-control side-control"><input id="orbit-phase" aria-label="Phase" type="range" min="0" max="100" value="0" orient="vertical"></div><button id="freeze" class="glass-action">freeze</button><button id="beat" class="glass-action">beats</button><div class="orbit-actions"><button id="play">play / pause</button><button id="orbit-clear">clear</button><button id="random">random</button></div><output id="orbit-note" class="sr-only"></output></section><section class="wave-bank"><canvas id="wavefield" aria-label="Playable waves"></canvas></section><section class="interference-bank"><div class="mod-grid">
+<div class="mod-unit"><label for="detune">Detune</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="detune" type="range" min="0" max="35" value="0"></div><output id="detune-value">0cents</output></div><div class="mod-unit"><label for="wavephase">Wave phase</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="wavephase" type="range" min="0" max="360" value="0"></div><output id="wavephase-value">0°</output></div><div class="mod-unit"><label for="morph">Morph</label><div class="dial"><div class="dial-fill"></div><div class="dial-face"><span class="dial-mark"></span><span class="dial-dot"></span></div><input id="morph" type="range" min="0" max="100" value="0"></div><output id="morph-value">0%</output></div></div><div class="effect-grid"><div class="effect-voice"><h3>source 01</h3><label>delay<input id="delay0" type="range" min="0" max="100" value="12"></label><label>reverb<input id="reverb0" type="range" min="0" max="100" value="18"></label><label>pan<input id="pan0" type="range" min="-100" max="100" value="-35"></label><label>volume<input id="level0" type="range" min="-36" max="0" value="-7"></label></div><div class="effect-voice"><h3>source 02</h3><label>delay<input id="delay1" type="range" min="0" max="100" value="12"></label><label>reverb<input id="reverb1" type="range" min="0" max="100" value="18"></label><label>pan<input id="pan1" type="range" min="-100" max="100" value="35"></label><label>volume<input id="level1" type="range" min="-36" max="0" value="-7"></label></div></div></section><div hidden><button id="sync"></button><button id="orbit-play"></button><button id="orbit-random"></button><button id="orbit-reset"></button><span id="live-status"></span></div></main><script src="https://unpkg.com/tone@15.1.22/build/Tone.js"></script><script src="./script.js"></script></body></html>
