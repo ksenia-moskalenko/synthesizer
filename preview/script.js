@@ -355,14 +355,13 @@ orbitRadii.forEach((radius,ring)=>{
   const dot=orbitElement('circle',{cx,cy,r:ring===0?9:7,class:'orbit-step'+(orbitState[ring][step]?' is-on':'')});
   const hit=orbitElement('circle',{cx,cy,r:18,class:'orbit-hit'});
   let gesture=null;
-  function paint(){const [x,y]=orbitPoint(radius+pitchOffsets[ring][step]*2,step);for(const el of [dot,hit]){el.setAttribute("cx",x);el.setAttribute("cy",y)}dot.setAttribute("r",(ring===0?9:7)*Math.sqrt(noteStrength[ring][step]));dot.classList.toggle("is-on",orbitState[ring][step]);}
+  function paint(){const [x,y]=orbitPoint(radius+pitchOffsets[ring][step]*2,step);for(const el of [dot,hit]){el.setAttribute("cx",x);el.setAttribute("cy",y)}dot.setAttribute("r",(ring===0?9:7));dot.classList.toggle("is-on",orbitState[ring][step]);}
   function report(){document.getElementById("orbit-note").textContent=["Synth 1","Synth 2","Bass"][ring]+" · step "+(step+1)+" · pitch "+(pitchOffsets[ring][step]>=0?"+":"")+pitchOffsets[ring][step]+" st · strength "+Math.round(noteStrength[ring][step]*100)+"%";}
   function radial(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(orbitSvg.getScreenCTM().inverse());return Math.hypot(p.x-230,p.y-230)}
   hit.addEventListener("pointerdown",e=>{e.preventDefault();hit.setPointerCapture(e.pointerId);gesture={r:radial(e),pitch:pitchOffsets[ring][step],x:e.clientX,y:e.clientY,moved:false};document.querySelectorAll(".orbit-step.is-selected").forEach(d=>d.classList.remove("is-selected"));dot.classList.add("is-selected");report()});
   hit.addEventListener("pointermove",e=>{if(!gesture)return;if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>4)gesture.moved=true;if(gesture.moved){pitchOffsets[ring][step]=clamp(gesture.pitch+Math.round((radial(e)-gesture.r)/2),-12,12);orbitState[ring][step]=true;paint();report()}});
   hit.addEventListener("pointerup",()=>{if(!gesture)return;if(!gesture.moved)orbitState[ring][step]=!orbitState[ring][step];gesture=null;paint();report();rebuildOrbitPart(ring)});
   hit.addEventListener("pointercancel",()=>{gesture=null;rebuildOrbitPart(ring)});
-  hit.addEventListener("wheel",e=>{e.preventDefault();noteStrength[ring][step]=clamp(noteStrength[ring][step]+(e.deltaY<0?.1:-.1),.2,1.8);paint();report();rebuildOrbitPart(ring)},{passive:false});
   hit.setAttribute("tabindex","0");hit.setAttribute("role","button");hit.setAttribute("aria-label",["Synth 1","Synth 2","Bass"][ring]+" step "+(step+1));
   hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();orbitState[ring][step]=!orbitState[ring][step];paint();report();rebuildOrbitPart(ring)}});
   dot.resetPosition=paint;
