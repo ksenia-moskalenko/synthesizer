@@ -208,3 +208,6 @@ html,body{background:#000;overflow-x:hidden;height:auto}body>.background{positio
 .custom-layout .sub-control,.custom-layout .effect-voice label{position:relative}
 .custom-layout .sub-control .value-readout,.custom-layout .effect-voice label .value-readout{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:0 4px;background:#08090dbb;border-radius:4px}
 .custom-layout .interference-bank .mod-unit output{display:block;color:white;font-size:clamp(9px,1vw,15px);font-variant-numeric:tabular-nums;line-height:1.2}
+
+/* Keep effect values outside the glass tracks. */
+.custom-layout .effect-voice label .value-readout,.custom-layout .sub-control .value-readout{top:auto;bottom:calc(100% + 0.25vw);right:0;transform:none;background:none;padding:0;border-radius:0;font-size:clamp(8px,.75vw,12px);color:rgba(255,255,255,.85);line-height:1}
