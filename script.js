@@ -435,7 +435,7 @@ $("orbit-reset").onclick=()=>{pitchOffsets.forEach(a=>a.fill(0));noteStrength.fo
 
 // Numeric readouts reflect the current controls, including keyboard changes.
 (()=>{
- const controls=[...document.querySelectorAll('.custom-layout input[type="range"]')];
+ const controls=[...document.querySelectorAll('.custom-layout .orbit-bank input[type="range"], .custom-layout .interference-bank input[type="range"]')];
  const entries=controls.map(el=>{
  const id=el.id, env=el.dataset.envelope;
  const names={drive:'Drive',cutoff:'Cutoff',resonance:'Resonance',sub:'Sub','orbit-tempo':'Tempo','orbit-phase':'Sequence phase',detune:'Detune',wavephase:'Wave phase',morph:'Morph'};
