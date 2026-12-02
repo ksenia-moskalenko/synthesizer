@@ -204,8 +204,7 @@ html,body{background:#000;overflow-x:hidden;height:auto}body>.background{positio
 .custom-layout .side-control .value-readout{position:absolute;bottom:-1.6em;left:50%;transform:translateX(-50%)}
 .custom-layout .envelope label .value-readout{position:absolute;bottom:-1.5em;left:50%;transform:translateX(-50%)}
 .custom-layout .knob-control .value-readout{position:absolute;bottom:-1.4em;left:50%;transform:translateX(-50%)}
-.custom-layout .knob-control{position:relative}
-.custom-layout .sub-control,.custom-layout .effect-voice label{position:relative}
+.custom-layout .effect-voice label{position:relative}
 .custom-layout .sub-control .value-readout,.custom-layout .effect-voice label .value-readout{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:0 4px;background:#08090dbb;border-radius:4px}
 .custom-layout .interference-bank .mod-unit output{display:block;color:white;font-size:clamp(9px,1vw,15px);font-variant-numeric:tabular-nums;line-height:1.2}
 
