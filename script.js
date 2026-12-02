@@ -70,9 +70,9 @@ bassSynth.chain(filters[2],driveFx,pans[2]);
 
 synth1.set(synthSettings);
 synth2.set({
-  volume: -3,
+  volume: -7,
   oscillator: { type: "triangle" },
-  envelope: { attack: 0.045, decay: 0.35, sustain: 0.75, release: 0.65 },
+  envelope: { attack: 0.12, decay: 0.5, sustain: 0.35, release: 1.1 },
 });
 bassSynth.set({ ...bassSettings, oscillator: { type: "triangle" }, volume: -18, envelope: { attack: 0.015, decay: 0.25, sustain: 0.55, release: 0.55 } });
 
@@ -96,12 +96,12 @@ const synth1Sequence = [
 ];
 
 const synth2Sequence = [
-  { time: "0:0:0", noteName: "E4", duration: "4n", velocity: 0.75 },
-  { time: "0:2:2", noteName: "G4", duration: "8n", velocity: 0.75 },
-  { time: "0:3:2", noteName: "A4", duration: "8n", velocity: 0.75 },
-  { time: "1:0:0", noteName: "C5", duration: "4n", velocity: 0.75 },
-  { time: "1:2:2", noteName: "A4", duration: "8n", velocity: 0.75 },
-  { time: "1:3:2", noteName: "E4", duration: "8n", velocity: 0.75 },
+  { time: "0:0:0", noteName: ["A4","C5","E5"], duration: "4n", velocity: 0.16 },
+  { time: "0:2:2", noteName: ["C5","E5","G5"], duration: "8n", velocity: 0.13 },
+  { time: "0:3:2", noteName: ["A4","C5","E5"], duration: "8n", velocity: 0.13 },
+  { time: "1:0:0", noteName: ["F4","A4","C5"], duration: "4n", velocity: 0.16 },
+  { time: "1:2:2", noteName: ["A4","C5","E5"], duration: "8n", velocity: 0.13 },
+  { time: "1:3:2", noteName: ["F4","A4","C5"], duration: "8n", velocity: 0.13 },
 ];
 
 const bassSequence = [
@@ -376,7 +376,7 @@ function rebuildOrbitPart(ring){
  for(let step=0;step<orbitSteps;step++){
  if(!orbitState[ring][step])continue;
  const matches=orbitSequences[ring].filter(n=>orbitStepOf(n.time)===step);
- const notes=matches.length?matches:[{time:"0:0:0",noteName:ring===0?["A3","C4","E4","G4"][step%4]:ring===1?["E4","G4","A4","C5"][step%4]:["A1","E2","F1","C2"][step%4],duration:"8n",velocity:ring===2?.55:.25}];
+ const notes=matches.length?matches:[{time:"0:0:0",noteName:ring===0?["A3","C4","E4","G4"][step%4]:ring===1?["A4","C5","E5"]:["A1","E2","F1","C2"][step%4],duration:"8n",velocity:ring===2?.55:.25}];
  const shifted=(step+(ring===1?orbitPhase:0))%orbitSteps;
  notes.forEach(n=>{const sub=shifted%2*2+(matches.length?Number(n.time.split(":")[2])%2:0);const shift=pitch=>Tone.Frequency(pitch).transpose(pitchOffsets[ring][step]).toNote();part.add(Math.floor(shifted/8)+":"+Math.floor(shifted%8/2)+":"+sub,{...n,noteName:Array.isArray(n.noteName)?n.noteName.map(shift):shift(n.noteName),velocity:clamp(n.velocity*noteStrength[ring][step],.01,1)})});
  }
