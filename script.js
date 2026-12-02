@@ -432,3 +432,22 @@ $("orbit-clear").onclick=()=>{orbitState.forEach(a=>a.fill(false));refreshOrbit(
 $("orbit-reset").onclick=()=>{pitchOffsets.forEach(a=>a.fill(0));noteStrength.forEach(a=>a.fill(1));applyPattern(0);orbitDots.flat().forEach(d=>d.resetPosition());$("orbit-note").textContent="Original notes restored"};
 
 [0,1].forEach(i=>{const el=$("level"+i);if(el)el.addEventListener("input",()=>[synth1,synth2][i].volume.rampTo(Number(el.value),.15))});
+
+// Numeric readouts reflect the current controls, including keyboard changes.
+(()=>{
+ const controls=[...document.querySelectorAll('.custom-layout input[type="range"]')];
+ const entries=controls.map(el=>{
+ const id=el.id, env=el.dataset.envelope;
+ const names={drive:'Drive',cutoff:'Cutoff',resonance:'Resonance',sub:'Sub','orbit-tempo':'Tempo','orbit-phase':'Sequence phase',detune:'Detune',wavephase:'Wave phase',morph:'Morph'};
+ const name=env||names[id]||id.replace(/\\d+$/,'');
+ el.setAttribute('aria-label',name);el.title=name;
+ let out=document.getElementById(id+'-value');
+ if(!out){out=document.createElement('output');out.className='value-readout';const parent=el.closest('.knob-control')||el.parentElement;parent.append(out);}
+ return {el,out,id,env};
+ });
+ function refresh(){for(const {el,out,id,env} of entries){const n=Number(el.value);let v=String(n);
+ if(env==='sustain'||id==='drive')v=Math.round(n*100)+'%';else if(env)v=n.toFixed(2)+' s';else if(id==='orbit-tempo')v=n+' BPM';else if(id==='cutoff')v=n+' Hz';else if(id==='sub'||id.startsWith('level'))v=n+' dB';else if(id==='detune')v=n+' cents';else if(id==='wavephase')v=n+'°';else if(id.startsWith('pan'))v=n===0?'C':Math.abs(n)+'% '+(n<0?'L':'R');else if(id==='morph'||id==='orbit-phase'||/^(delay|reverb)/.test(id))v=n+'%';
+ if(out.textContent!==v)out.textContent=v;
+ }}
+ document.addEventListener('input',refresh);refresh();setInterval(refresh,150);
+})();
