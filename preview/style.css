@@ -197,7 +197,7 @@ html,body{background:#000;overflow-x:hidden;height:auto}body>.background{positio
 
 .wave-bank #wavefield{height:clamp(150px,19vw,320px);width:100%;border:0}
 
-body > .background { opacity: .62; }
+body > .background { opacity: .36; }
 .background .orb-group { mix-blend-mode: screen; transition: scale 150ms linear; }
 .wave-bank #wavefield { touch-action: none; }
 @media (prefers-reduced-motion: reduce) {
