@@ -230,3 +230,43 @@ body > .background { opacity: .62; }
   color: rgba(255,255,255,.8);
   font: 400 clamp(12px, 1vw, 16px) Comfortaa, sans-serif;
 }
+
+#immerse, #return-controls {
+  color: white; background: #1117; border: 1px solid #fff5; border-radius: 2em;
+  font: inherit; padding: .6em 1em; cursor: pointer; margin-left: 1em;
+}
+#sound-stage {
+  position: fixed; inset: 0; z-index: 30; background: #050407;
+  opacity: 0; visibility: hidden; transition: opacity .75s, visibility .75s;
+  overflow: hidden; font: 14px Comfortaa,sans-serif;
+}
+body.immersed, html:has(body.immersed) { overflow: hidden; }
+.immersed #sound-stage { opacity: 1; visibility: visible; }
+#sound-stage .spatial {
+  width: min(46vw, 58vh); left: 24%; top: 34%; right: auto; bottom: auto;
+  translate: -50% -50%; animation: drift 13s ease-in-out infinite alternate;
+  mix-blend-mode: screen; touch-action: none; cursor: grab;
+  scale: var(--audio-scale,1); transition: scale .15s;
+}
+#sound-stage .orb-group--green { left: 76%; top: 34%; animation-delay: -10s; }
+#sound-stage .orb-group--blue { left: 50%; top: 75%; animation-delay: -5s; }
+@keyframes drift {
+  from { transform: translate(-6vw, 5vh); }
+  to { transform: translate(6vw, -5vh); }
+}
+#sound-stage .held {animation-play-state: paused}
+#sound-stage .held { cursor: grabbing; z-index: 2; }
+#sound-stage .spatial:focus-visible {outline: 1px solid white}
+.stage-help {
+  position:absolute; inset: 16px 0 auto; z-index: 3; color:white;
+  text-align:center; transition:opacity .5s; font-size:clamp(11px,1vw,15px);
+}
+.quiet .stage-help { opacity:0; }
+.quiet .stage-help:focus-within:hover {opacity:1}
+@media (orientation: portrait) {
+  #sound-stage .spatial {width: 55vw}
+}
+@media (prefers-reduced-motion: reduce) {
+  #sound-stage .spatial {animation:none}
+  #sound-stage {transition:none}
+}

@@ -360,6 +360,7 @@ document.getElementById('orbit-phase').addEventListener('input',event=>{
  rebuildOrbitPart(1);
 });
 function drawOrbit(){
+ traceOrbit();
  const progress=transport.state==='started'?(transport.ticks%(transport.PPQ*8))/(transport.PPQ*8):0;
  const [x,y]=orbitPoint(200,progress*orbitSteps);
  orbitHand.setAttribute('x2',x);orbitHand.setAttribute('y2',y);
@@ -433,3 +434,123 @@ $("orbit-clear").onclick=()=>{orbitState.forEach(a=>a.fill(false));refreshOrbit(
 $("orbit-reset").onclick=()=>{pitchOffsets.forEach(a=>a.fill(0));noteStrength.forEach(a=>a.fill(1));applyPattern(0);orbitDots.flat().forEach(d=>d.resetPosition());$("orbit-note").textContent="Original notes restored"};
 
 [0,1].forEach(i=>{const el=$("level"+i);if(el)el.addEventListener("input",()=>[synth1,synth2][i].volume.rampTo(Number(el.value),.15))});
+
+// Draw a fading arc at each sounding step, including the second ring's offset.
+let lastPulse = -1;
+function traceOrbit() {
+  if (transport.state !== "started") {
+    lastPulse = -1;
+    return;
+  }
+  const pulse = Math.floor(transport.ticks / (transport.PPQ / 2));
+  if (pulse === lastPulse) return;
+  lastPulse = pulse;
+  orbitParts.forEach((part, ring) => {
+    const step = (pulse + orbitSteps - (ring === 1 ? orbitPhase : 0)) % orbitSteps;
+    if (part.mute || !orbitState[ring][step]) return;
+    const radius = orbitRadii[ring] + pitchOffsets[ring][step] * 2;
+    const start = orbitPoint(radius, step);
+    const end = orbitPoint(radius, step + .88);
+    const color = ["#e49aff", "#b0ff92", "#8aeaff"][ring];
+    const path = orbitElement("path", {
+      d: `M${start} A${radius} ${radius} 0 0 1 ${end}`,
+      stroke: color, "stroke-width": 7, "stroke-linecap": "round",
+      fill: "none", "pointer-events": "none", pathLength: 1, class: "note-trail"
+    });
+    path.style.filter = "drop-shadow(0 0 6px " + color + ")";
+    path.style.strokeDasharray = "1";
+    const duration = 30000 / transport.bpm.value;
+    path.animate([
+      {strokeDashoffset: "1", opacity: 1},
+      {strokeDashoffset: "0", opacity: .85, offset: .4},
+      {strokeDashoffset: "0", opacity: 0}
+    ], duration * 2.5).onfinish = () => path.remove();
+  });
+}
+
+const stage = $("sound-stage");
+const enter = $("immerse");
+const leave = $("return-controls");
+const instrument = document.querySelector("main");
+let hideTimer;
+function showExit() {
+  stage.classList.remove("quiet");
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => stage.classList.add("quiet"), 3200);
+}
+function immerse(on) {
+  document.body.classList.toggle("immersed", on);
+  instrument.inert = on;
+  stage.inert = !on;
+  if (on) {
+    showExit();
+    leave.focus({preventScroll:true});
+  } else {
+    enter.focus({preventScroll:true});
+  }
+}
+enter.onclick = () => immerse(true);
+leave.onclick = () => immerse(false);
+stage.onpointermove = showExit;
+stage.onpointerdown = showExit;
+document.addEventListener("keydown", e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === "KeyI") immerse(stage.inert);
+  if (e.key === "Escape" && !stage.inert) immerse(false);
+  if (e.key === "Tab" && !stage.inert) showExit();
+});
+
+["Synth 1", "Synth 2", "Bass"].forEach((name, i) => {
+  const orb = layoutOrbs[i * 3].cloneNode(true);
+  groups.push(orb);
+  stage.append(orb);
+  orb.classList.add("spatial");
+  orb.setAttribute("role", "slider");
+  orb.tabIndex = 0;
+  orb.setAttribute("aria-label", name + " pan");
+  orb.setAttribute("aria-valuemin", "-100");
+  orb.setAttribute("aria-valuemax", "100");
+  const control = i < 2 ? $("pan" + i) : null;
+  let pan = control ? Number(control.value) : 0;
+  function move(value) {
+    pan = clamp(Math.round(value), -100, 100);
+    orb.setAttribute("aria-valuenow", pan);
+    if (control) {
+      control.value = pan;
+      control.dispatchEvent(new Event("input", {bubbles:true}));
+    } else pans[i].pan.rampTo(pan / 100, .1);
+  }
+  control?.addEventListener("input", () => {
+    pan = Number(control.value);
+    orb.setAttribute("aria-valuenow", pan);
+  });
+  orb.setAttribute("aria-valuenow", pan);
+  let drag;
+  orb.onpointerdown = e => {
+    if (e.button !== 0) return;
+    orb.setPointerCapture(e.pointerId);
+    const rect = orb.getBoundingClientRect();
+    drag = {id:e.pointerId, x:orb.offsetLeft - e.clientX,
+      y:orb.offsetTop - e.clientY};
+    orb.classList.add("held");
+  };
+  orb.onpointermove = e => {
+    if (drag?.id !== e.pointerId) return;
+    const x = clamp(e.clientX + drag.x, 0, innerWidth);
+    const y = clamp(e.clientY + drag.y, 0, innerHeight);
+    orb.style.left = x / innerWidth * 100 + "%";
+    orb.style.top = y / innerHeight * 100 + "%";
+    const bounds = orb.getBoundingClientRect();
+    move(200 * (bounds.left + bounds.width/2) / innerWidth - 100);
+  };
+  orb.onlostpointercapture = () => {
+    drag = null;
+    orb.classList.remove("held");
+  };
+  orb.onkeydown = e => {
+    if (!["ArrowLeft","ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    move(pan + (e.key === "ArrowLeft" ? -5 : 5));
+    orb.style.left = (pan + 100) / 2 + "%";
+  };
+});
