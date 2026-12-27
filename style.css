@@ -212,8 +212,21 @@ html,body{background:#000;overflow-x:hidden;height:auto}body>.background{positio
 .custom-layout .effect-voice label .value-readout,.custom-layout .sub-control .value-readout{top:auto;bottom:calc(100% + 0.25vw);right:0;transform:none;background:none;padding:0;border-radius:0;font-size:clamp(8px,.75vw,12px);color:rgba(255,255,255,.85);line-height:1}
 
 body > .background { opacity: .62; }
-.background .orb-group { animation: none !important; transition: scale 150ms linear; }
+.background .orb-group { mix-blend-mode: screen; transition: scale 150ms linear; }
 .wave-bank #wavefield { touch-action: none; }
 @media (prefers-reduced-motion: reduce) {
-  .background .orb-group { scale: 1; }
+  .background .orb-group { animation: none !important; scale: 1; }
+}
+
+.instrument.custom-layout { padding-top: max(4.8vw, 54px); }
+.listening-tip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(4.8vw, 54px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  color: rgba(255,255,255,.8);
+  font: 400 clamp(12px, 1vw, 16px) Comfortaa, sans-serif;
 }
